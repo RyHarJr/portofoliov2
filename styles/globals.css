@@ -1,35 +1,44 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
-/* 🎨 Default (Light Theme) */
+/* Refined Editorial Studio Light Theme */
 :root {
-  --background: #fdfdfd;
+  --background: #f4f4f1;
   --foreground: #ffffff;
-  --thirdary: #f3f4f6;
-  --text-primary: #111827;
-  --text-secondary: #6b7280;
-  --button-hover: #e5e7eb;
-  --neon-color: #111827; /* Replaced neon with strong primary contrast */
-  --button-hero: #111827;
-  --button-hero-hover: #374151;
-  --quick-stats-bg: #ffffff;
-  --bg-project-card: #ffffff;
-  --text-project-card: #fdfdfd;
+  --thirdary: #eaeae5;
+  --text-primary: #111315;
+  --text-secondary: #5a5e66;
+  --border-subtle: rgba(17, 19, 21, 0.08);
+  --border-strong: rgba(17, 19, 21, 0.2);
+  --accent: #0f766e;
+  --accent-hover: #0d5f59;
+  --accent-soft: rgba(15, 118, 110, 0.1);
+  --accent-foreground: #ffffff;
+  --dark-band-bg: #111315;
+  --dark-band-surface: #191c20;
+  --dark-band-text: #f4f4f1;
+  --dark-band-muted: #9ca3af;
+  --dark-band-border: rgba(244, 244, 241, 0.12);
 }
 
-/* 🌙 Dark Theme (aktif saat class .dark ada di <html>) */
+/* Refined Dark Theme */
 .dark {
-  --background: #0a0a0a;
-  --foreground: #121212;
-  --thirdary: #171717;
-  --text-primary: #ececec;
-  --text-secondary: #a1a1aa;
-  --button-hover: #262626;
-  --neon-color: #ececec; /* Replaced neon with strong primary contrast */
-  --button-hero: #ffffff;
-  --button-hero-hover: #e5e5e5;
-  --quick-stats-bg: #171717;
-  --bg-project-card: #171717;
-  --text-project-card: #0a0a0a;
+  --background: #0d0f12;
+  --foreground: #14171c;
+  --thirdary: #1c2028;
+  --text-primary: #f3f4f6;
+  --text-secondary: #98a0ad;
+  --border-subtle: rgba(243, 244, 246, 0.09);
+  --border-strong: rgba(243, 244, 246, 0.22);
+  --accent: #14b8a6;
+  --accent-hover: #2dd4bf;
+  --accent-soft: rgba(20, 184, 166, 0.14);
+  --accent-foreground: #090b0d;
+  --dark-band-bg: #14171c;
+  --dark-band-surface: #1b2028;
+  --dark-band-text: #f3f4f6;
+  --dark-band-muted: #98a0ad;
+  --dark-band-border: rgba(243, 244, 246, 0.1);
 }
 
 @theme {
@@ -38,57 +47,61 @@
   --color-thirdary: var(--thirdary);
   --color-text-primary: var(--text-primary);
   --color-text-secondary: var(--text-secondary);
-  --color-button-hover: var(--button-hover);
-  --color-neon: var(--neon-color);
-  --font-sans: var(--font-poppins);
-  --font-mono: var(--font-geist-mono);
-  --color-button-hero: var(--button-hero);
-  --color-button-hero-hover: var(--button-hero-hover);
-  --color-quick-stats-bg: var(--quick-stats-bg);
-  --color-bg-project-card: var(--bg-project-card);
-  --color-text-project-card: var(--text-project-card);
-}
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-dark-band-bg: var(--dark-band-bg);
+  --color-dark-band-surface: var(--dark-band-surface);
+  --color-dark-band-text: var(--dark-band-text);
+  --color-dark-band-muted: var(--dark-band-muted);
+  --color-dark-band-border: var(--dark-band-border);
 
-/* 🌈 Gunakan variable di seluruh body */
-body {
-  background: var(--background);
-  color: var(--foreground);
-  transition: background 0.3s ease, color 0.3s ease;
-  font-family: var(--font-sans), sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-/* ✨ Animasi cursor blink */
-@keyframes blink {
-  0%, 50%, 100% { opacity: 1; }
-  25%, 75% { opacity: 0; }
-}
-
-.animate-cursor {
-  animation: blink 1.5s infinite;
-}
-
-/* 🎈 Animasi floating (Subtle) */
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
-}
-
-.floating {
-  animation: float 4s ease-in-out infinite;
-}
-
-/* 💡 Efek Neon Glow - Removed for typography theme, replaced with a very subtle soft shadow */
-.neon {
-  box-shadow: 0 4px 20px -5px rgba(0, 0, 0, 0.05);
-}
-.dark .neon {
-  box-shadow: 0 4px 20px -5px rgba(255, 255, 255, 0.02);
+  --font-display: var(--font-display), sans-serif;
+  --font-sans: var(--font-sans), sans-serif;
+  --font-mono: var(--font-mono), monospace;
 }
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 84px;
+}
+
+body {
+  background: var(--background);
+  color: var(--text-primary);
+  font-family: var(--font-sans), sans-serif;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Native View Transitions API: crisp radial reveal without default browser crossfade */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* Smooth fallback transition for browsers without View Transitions API */
+html.theme-transitioning,
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+  transition-property: background-color, color, border-color, fill, stroke, box-shadow !important;
+  transition-duration: 380ms !important;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
 ::-webkit-scrollbar {
@@ -100,31 +113,15 @@ html {
   background: transparent;
 }
 
-.dark ::-webkit-scrollbar-track {
-  background: transparent;
-}
-
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 6px;
-  transition: background 0.3s ease;
-}
-
-.dark ::-webkit-scrollbar-thumb {
-  background: #3f3f46;
-  border-radius: 6px;
-  transition: background 0.3s ease;
+  background: var(--border-strong);
+  border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: var(--accent);
 }
 
-.dark ::-webkit-scrollbar-thumb:hover {
-  background: #52525b;
-}
-
-/* 📦 Custom scrollbar for inner scroll containers */
 .custom-scrollbar::-webkit-scrollbar {
   width: 4px;
   height: 4px;
@@ -135,42 +132,54 @@ html {
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
+  background: var(--border-strong);
+  border-radius: 999px;
 }
 
-.dark .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #3f3f46;
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
-.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #52525b;
+@keyframes music-eq {
+  0%,
+  100% {
+    transform: scaleY(0.28);
+  }
+  50% {
+    transform: scaleY(1);
+  }
 }
 
-/* Tech stack SVG icon filter: always original color */
-.tech-icon-img {
-  transition: transform 0.3s ease;
-}
-
-/* 🔄 Animasi Infinite Scroll */
-@keyframes infinite-scroll {
+@keyframes music-disc-spin {
   from {
-    transform: translateX(0);
+    transform: rotate(0deg);
   }
   to {
-    transform: translateX(-50%);
+    transform: rotate(360deg);
   }
 }
 
-.animate-infinite-scroll {
-  animation: infinite-scroll 25s linear infinite;
-  width: max-content;
+.music-eq-bar {
+  transform-origin: bottom;
+  animation: music-eq 0.9s ease-in-out infinite;
 }
 
-.animate-infinite-scroll:hover {
-  animation-play-state: paused;
+.music-disc-spin {
+  animation: music-disc-spin 9s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .music-eq-bar,
+  .music-disc-spin {
+    animation: none !important;
+  }
 }

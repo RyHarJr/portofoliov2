@@ -1,16 +1,19 @@
 "use client"
 import { useInView } from "react-intersection-observer"
-import { motion } from "framer-motion"
+import { motion, useReducedMotion } from "motion/react"
 
-export default function FadeRight({ children, delay = 0, duration = 0.8 }: { children: React.ReactNode, delay?: number, duration?: number }) {
-  const { ref, inView } = useInView({ triggerOnce: true, threshold: 0.2 })
+const EDITORIAL_EASE = [0.22, 1, 0.36, 1] as const
+
+export default function FadeRight({ children, delay = 0, duration = 0.55 }: { children: React.ReactNode; delay?: number; duration?: number }) {
+  const { ref, inView } = useInView({ triggerOnce: true, threshold: 0.15 })
+  const shouldReduceMotion = useReducedMotion()
 
   return (
-    <motion.div 
-      ref={ref} 
-      initial={{ opacity: 0, x: 40, scale: 0.95, filter: "blur(10px)" }} 
-      animate={inView ? { opacity: 1, x: 0, scale: 1, filter: "blur(0px)" } : {}} 
-      transition={{ duration, delay, type: "spring", stiffness: 100, damping: 20, mass: 1 }}
+    <motion.div
+      ref={ref}
+      initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, x: 24 }}
+      animate={inView || shouldReduceMotion ? { opacity: 1, x: 0 } : {}}
+      transition={shouldReduceMotion ? { duration: 0 } : { duration, delay, ease: EDITORIAL_EASE }}
     >
       {children}
     </motion.div>

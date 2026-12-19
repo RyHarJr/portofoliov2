@@ -1,174 +1,257 @@
 "use client"
-import Image from "next/image"
-import { useEffect, useState, useMemo } from "react"
-import FadeRight from "@/components/animations/FadeRight"
-import FadeLeft from "@/components/animations/FadeLeft"
+import { useRef, useState } from "react"
+import { motion, useMotionValue, useSpring, useScroll, useTransform, useReducedMotion } from "motion/react"
+import HeroBrushPortrait from "@/components/HeroBrushPortrait"
+import { DEFAULT_SITE_CONTENT, type HeroContent } from "@/lib/site-content"
 
-export default function Hero() {
-  const [index, setIndex] = useState(0)
-  const [subIndex, setSubIndex] = useState(0)
-  const [deleting, setDeleting] = useState(false)
+const EASE = [0.22, 1, 0.36, 1] as const
 
-  const texts = useMemo(() => ["Frontend Developer", "Backend Developer", "Fullstack Developer"], [])
+export default function Hero({ content = DEFAULT_SITE_CONTENT.hero }: { content?: HeroContent }) {
+  const heroRef = useRef<HTMLElement>(null)
+  const [showFullArt, setShowFullArt] = useState(false)
+  const [cursorVisible, setCursorVisible] = useState(false)
+  const [isHoveringAction, setIsHoveringAction] = useState(false)
+  const shouldReduceMotion = useReducedMotion()
 
-  const handleScroll = (id: string) => {
-    const section = document.getElementById(id)
-    if (section) {
-      section.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      })
+  // Continuous scroll-linked editorial parallax when scrolling from Hero into About
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  })
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 150,
+    damping: 28,
+    restDelta: 0.001,
+  })
+  const sideY = useTransform(smoothProgress, [0, 1], [0, -44])
+  const sideOpacity = useTransform(smoothProgress, [0, 0.85], [1, 0.18])
+  const portraitY = useTransform(smoothProgress, [0, 1], [0, 30])
+  const portraitScale = useTransform(smoothProgress, [0, 1], [1, 0.95])
+  const portraitOpacity = useTransform(smoothProgress, [0, 0.95], [1, 0.4])
+
+  // Free-roaming golden brush ring across the entire Hero section
+  const rawX = useMotionValue(-200)
+  const rawY = useMotionValue(-200)
+  const cursorX = useSpring(rawX, { stiffness: 360, damping: 28, mass: 0.45 })
+  const cursorY = useSpring(rawY, { stiffness: 360, damping: 28, mass: 0.45 })
+
+  const handleHeroPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (shouldReduceMotion || e.pointerType === "touch" || !heroRef.current) return
+    const rect = heroRef.current.getBoundingClientRect()
+    rawX.set(e.clientX - rect.left)
+    rawY.set(e.clientY - rect.top)
+    if (!cursorVisible) setCursorVisible(true)
+
+    const target = e.target as HTMLElement | null
+    const interactive = Boolean(target?.closest("a, button"))
+    setIsHoveringAction((prev) => (prev === interactive ? prev : interactive))
+  }
+
+  const handleHeroPointerLeave = () => {
+    setCursorVisible(false)
+    setIsHoveringAction(false)
+  }
+
+  const scrollToProjects = () => {
+    const el = document.getElementById("projects")
+    if (el) {
+      el.scrollIntoView({ behavior: shouldReduceMotion ? "auto" : "smooth", block: "start" })
     }
   }
 
-  useEffect(() => {
-    const currentIndex = index % texts.length
-
-    const timeout = setTimeout(
-      () => {
-        const currentText = texts[currentIndex]
-
-        if (!deleting && subIndex < currentText.length) {
-          setSubIndex(subIndex + 1)
-        } else if (deleting && subIndex > 0) {
-          setSubIndex(subIndex - 1)
-        } else if (!deleting && subIndex === currentText.length) {
-          setDeleting(true)
-        } else if (deleting && subIndex === 0) {
-          setDeleting(false)
-          setIndex((currentIndex + 1) % texts.length)
-        }
-      },
-      deleting ? 75 : 150,
-    )
-
-    return () => clearTimeout(timeout)
-  }, [subIndex, deleting, index, texts])
-
   return (
-    <>
-      <section id="home" className="w-full max-w-7xl mx-auto cursor-default grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-20 items-center px-6 md:px-12 py-24 md:py-32 overflow-hidden">
-        <FadeLeft>
-          <div className="flex flex-col gap-2">
-            <div>
-              <h1 className="text-text-primary text-4xl md:text-5xl lg:text-7xl font-black tracking-tighter leading-tight">
-                Hi, I&apos;m
-                <span className="text-transparent bg-clip-text bg-linear-to-r from-text-primary to-text-secondary"> Rizki</span>
-              </h1>
+    <section
+      id="home"
+      ref={heroRef}
+      onPointerMove={handleHeroPointerMove}
+      onPointerLeave={handleHeroPointerLeave}
+      className="relative w-full lg:min-h-[min(100svh,820px)] pt-20 pb-0 sm:pt-24 lg:pt-20 flex items-stretch bg-background overflow-hidden"
+    >
+      {/* Free-roaming golden cursor ring across the entire Hero section */}
+      {!shouldReduceMotion && (
+        <motion.div
+          aria-hidden="true"
+          style={{ x: cursorX, y: cursorY }}
+          animate={{
+            opacity: cursorVisible ? 1 : 0,
+            scale: isHoveringAction ? 0.52 : 1,
+          }}
+          transition={{ duration: 0.2, ease: EASE }}
+          className="hidden md:block pointer-events-none absolute top-0 left-0 -ml-[64px] -mt-[64px] w-[128px] h-[128px] rounded-full border-[1.5px] border-amber-500/70 z-30"
+        />
+      )}
+      {/* Subtle radial studio lighting behind portrait */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 bottom-0 -translate-x-1/2 w-[720px] h-[720px] rounded-full bg-accent/[0.05] blur-[100px]"
+      />
+
+      <div className="relative z-10 w-full max-w-7xl 2xl:max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 flex">
+        <div className="w-full grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-6 lg:gap-4 items-center">
+          {/* Left Column: Vertically Centered Oswald Display Title + Metadata + CTAs */}
+          <motion.div
+            style={shouldReduceMotion ? undefined : { y: sideY, opacity: sideOpacity }}
+            className="md:col-span-7 lg:col-span-3 lg:self-center"
+          >
+            <motion.div
+              initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: shouldReduceMotion ? 0 : 0.6, ease: EASE }}
+              className="flex flex-col justify-between gap-6 sm:gap-8 lg:gap-12 pt-3 pb-2 md:py-6 lg:py-10"
+            >
+              <div>
+                <p className="font-mono text-[11px] sm:text-xs uppercase tracking-[0.18em] text-accent font-medium mb-2.5 sm:mb-3">
+                  {content.roleLabel}
+                </p>
+
+                <h1 className="font-display text-[3.4rem] sm:text-7xl lg:text-[5rem] xl:text-[6rem] 2xl:text-[6.75rem] font-bold uppercase tracking-[-0.02em] leading-[0.88] text-text-primary">
+                  <span className="block">{content.firstName}</span>
+                  <span className="block">{content.lastName}</span>
+                </h1>
+
+                <p className="mt-4 sm:mt-5 text-sm xl:text-[15px] text-text-secondary leading-relaxed max-w-sm lg:max-w-xs">
+                  {content.tagline}
+                </p>
+
+                <ul className="mt-5 sm:mt-6 space-y-2 sm:space-y-2.5 font-mono text-[11px] xl:text-xs uppercase tracking-[0.1em] text-text-secondary">
+                <li className="flex items-center gap-2.5">
+                  <svg className="w-3.5 h-3.5 text-text-primary shrink-0" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  <span>{content.location}</span>
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <svg className="w-3.5 h-3.5 text-text-primary shrink-0" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M12 14l9-5-9-5-9 5 9 5z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M12 14l6.16-3.422A12.083 12.083 0 0118 17.5c-1.8 1.2-3.8 1.8-6 1.8s-4.2-.6-6-1.8a12.083 12.083 0 01-.16-6.922L12 14z" />
+                  </svg>
+                  <span>{content.education}</span>
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <svg className="w-3.5 h-3.5 text-text-primary shrink-0" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                  </svg>
+                  <span>{content.stackSummary}</span>
+                </li>
+              </ul>
             </div>
 
-            <div className="relative">
-              <span className={`text-text-primary text-xl md:text-2xl lg:text-3xl font-bold tracking-tight`}>{`${texts[index].substring(0, subIndex)}`}</span>
-              <span className="animate-cursor text-text-secondary text-2xl lg:text-3xl font-light">|</span>
-            </div>
-
-            <div className="max-w-xl mt-4">
-              <p className="text-text-secondary text-base md:text-lg leading-relaxed font-medium">Halo! Saya suka ngoding dan bereksperimen dengan ide-ide baru. Bagi saya, setiap baris kode adalah cara untuk menghadirkan sesuatu yang bermanfaat dan keren di dunia digital.</p>
-            </div>
-
-            <div className="flex flex-col sm:flex-row gap-4 mt-8">
-              <button onClick={() => handleScroll("projects")} className="cursor-pointer text-sm md:text-base font-bold bg-text-primary text-background px-8 py-4 rounded-xl flex flex-row items-center justify-center gap-3 hover:-translate-y-1.5 hover:scale-[1.02] hover:shadow-[0_8px_30px_rgb(0,0,0,0.12)] dark:hover:shadow-[0_8px_30px_rgba(255,255,255,0.1)] transition-all duration-300 ease-out">
-                Explore Work
-                <svg className="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
-                  <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 12H5m14 0-4 4m4-4-4-4" />
+            {/* Bottom-left crisp actions (44px+ touch targets on mobile) */}
+            <div className="flex flex-wrap items-center gap-2.5">
+              <a
+                href={content.cvUrl}
+                download
+                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 sm:px-5 rounded-full bg-text-primary text-background hover:bg-accent hover:text-white text-xs font-semibold transition-colors"
+              >
+                <svg className="w-3.5 h-3.5" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
                 </svg>
-              </button>
-              <a href="/Ahmad_Rizki_Hartawan_CV.pdf" download className="cursor-pointer text-sm md:text-base font-bold border-2 border-text-secondary/20 hover:border-text-primary text-text-primary px-8 py-4 rounded-xl flex flex-row items-center justify-center gap-3 hover:-translate-y-1.5 hover:scale-[1.02] hover:bg-thirdary/40 transition-all duration-300 ease-out bg-background/50 backdrop-blur-sm shadow-[0_4px_10px_rgb(0,0,0,0.03)] dark:shadow-[0_4px_10px_rgba(255,255,255,0.02)]">
-                Download CV
-                <svg className="w-5 h-5 transition-transform duration-300 group-hover:translate-y-1" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
-                  <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 15v2a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-2m-8 1V4m0 12-4-4m4 4 4-4" />
-                </svg>
+                <span>Download CV</span>
               </a>
-            </div>
 
-            <div className="mt-12 pt-8 border-t border-text-secondary/10">
-              <span className="text-xs uppercase tracking-widest font-bold text-text-secondary mb-4 block">Connect</span>
-              <div className="flex flex-row gap-4">
-                {socialMediaList.map((item, index) => (
-                  <a href={item.href} target="_blank" rel="noopener noreferrer" className="p-3 border border-text-secondary/20 rounded-xl hover:border-text-primary hover:bg-text-primary hover:text-background text-text-primary transition-all duration-300" key={index}>
-                    {item.icon}
-                  </a>
-                ))}
+              <button
+                type="button"
+                onClick={() => setShowFullArt((prev) => !prev)}
+                className="cursor-pointer inline-flex items-center justify-center gap-2 min-h-[44px] px-4 sm:px-5 rounded-full bg-foreground border border-border-subtle hover:border-text-primary text-xs font-semibold text-text-primary transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+              >
+                <span className="w-2 h-2 rounded-full bg-accent inline-block" aria-hidden="true" />
+                <span>{showFullArt ? "Mono Ink" : "Color Art"}</span>
+              </button>
+            </div>
+            </motion.div>
+          </motion.div>
+
+          {/* Center Column: Commanding Large Frameless PNG Cutout flush with bottom edge */}
+          <motion.div
+            style={
+              shouldReduceMotion
+                ? undefined
+                : { y: portraitY, scale: portraitScale, opacity: portraitOpacity }
+            }
+            className="md:col-span-12 lg:col-span-6 order-last lg:order-none self-end pt-2 md:pt-0 lg:pt-6 will-change-transform"
+          >
+            <motion.div
+              initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: shouldReduceMotion ? 0 : 0.7, delay: 0.08, ease: EASE }}
+            >
+              <HeroBrushPortrait
+                baseSrc={content.baseImage}
+                artSrc={content.artImage}
+                alt={`${content.firstName} ${content.lastName}`}
+                showFullArt={showFullArt}
+                onToggleFullArt={() => setShowFullArt((prev) => !prev)}
+                heroSectionRef={heroRef}
+              />
+            </motion.div>
+          </motion.div>
+
+          {/* Right Column: Balanced 2-col partner on Tablet (md), right rail on Desktop (lg) */}
+          <motion.div
+            style={shouldReduceMotion ? undefined : { y: sideY, opacity: sideOpacity }}
+            className="md:col-span-5 lg:col-span-3 md:self-center"
+          >
+            <motion.div
+              initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: shouldReduceMotion ? 0 : 0.65, delay: 0.14, ease: EASE }}
+              className="flex flex-col justify-between gap-6 md:gap-10 lg:gap-14 py-4 md:py-6 lg:py-10 border-t md:border-t-0 border-border-subtle pt-5 md:pt-6 lg:pt-10"
+            >
+            {/* Top-right current role & sparkline */}
+            <div className="flex flex-row md:flex-col items-center md:items-end justify-between gap-4 md:text-right">
+              <div className="min-w-0">
+                <span className="font-mono text-[10px] xl:text-[11px] uppercase tracking-[0.16em] text-text-secondary block mb-1">
+                  Currently
+                </span>
+                <p className="text-sm xl:text-[15px] font-semibold text-text-primary">{content.currentTitle}</p>
+                <p className="text-xs xl:text-[13px] text-text-secondary">{content.currentSubtitle}</p>
+              </div>
+
+              <div className="w-28 sm:w-44 md:w-44 lg:mt-4 shrink-0">
+                <svg viewBox="0 0 180 42" className="w-full h-11 overflow-visible" aria-hidden="true" fill="none">
+                  <line x1="0" y1="38" x2="180" y2="38" stroke="currentColor" className="text-border-subtle" strokeWidth="1" />
+                  <motion.path
+                    d="M 4 33 C 28 31, 38 20, 60 23 C 82 26, 98 13, 122 16 C 144 19, 156 8, 176 5"
+                    stroke="currentColor"
+                    className="text-accent"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    initial={shouldReduceMotion ? { pathLength: 1 } : { pathLength: 0 }}
+                    animate={{ pathLength: 1 }}
+                    transition={{ duration: 1.1, delay: 0.25, ease: EASE }}
+                  />
+                  <circle cx="176" cy="5" r="3" className="fill-accent" />
+                </svg>
               </div>
             </div>
-          </div>
-        </FadeLeft>
 
-        <FadeRight>
-          <div className="flex flex-col items-center justify-center relative mt-12 md:mt-0">
-            {/* Subtle aesthetic backdrop instead of neon glow */}
-            <div className="absolute inset-0 bg-linear-to-tr from-thirdary to-background rounded-full scale-110 opacity-50 blur-2xl"></div>
-
-            <div className="relative z-10 p-2 bg-background border border-text-secondary/10 rounded-full shadow-2xl group">
-              <Image src="/images/hero.jpg" alt="Ahmad Rizki Hartawan" width={400} height={400} className="rounded-full object-cover aspect-square floating grayscale hover:grayscale-0 group-hover:grayscale-0 transition-all duration-700 cursor-pointer" priority />
-            </div>
-
-            {/* Quick Stats redesigned as floating minimal badges */}
-            <div className="absolute -bottom-10 md:-bottom-12 -left-4 md:-left-12 z-20 flex flex-col gap-3">
-              {quickStatsList.map((stat, index) => (
-                <div className={`floating flex items-center gap-3 bg-background/90 backdrop-blur-md border border-text-secondary/10 p-3 pr-5 rounded-2xl shadow-xl hover:-translate-y-1 transition-transform duration-300 animate-in fade-in slide-in-from-bottom-5`} style={{ animationDelay: `${index * 150}ms` }} key={index}>
-                  <div className="bg-text-primary text-background p-2 rounded-xl">{stat.icon}</div>
-                  <span className="text-xs md:text-sm font-semibold text-text-primary whitespace-nowrap">{stat.message}</span>
+            {/* Bottom-right key numbers + quick jump */}
+            <div className="flex flex-row md:flex-col items-end justify-between md:items-end gap-4">
+              <div className="flex items-baseline gap-6 sm:gap-7 md:text-right">
+                <div>
+                  <span className="font-display text-3xl xl:text-4xl font-bold text-text-primary leading-none block">{content.yearsExp}</span>
+                  <span className="font-mono text-[10px] xl:text-[11px] uppercase tracking-[0.12em] text-text-secondary">Yrs Exp</span>
                 </div>
-              ))}
+                <div>
+                  <span className="font-display text-3xl xl:text-4xl font-bold text-text-primary leading-none block">{content.liveAppsCount}</span>
+                  <span className="font-mono text-[10px] xl:text-[11px] uppercase tracking-[0.12em] text-text-secondary">Live Apps</span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={scrollToProjects}
+                className="cursor-pointer inline-flex items-center gap-1.5 min-h-[40px] text-xs xl:text-[13px] font-semibold text-text-primary hover:text-accent transition-colors"
+              >
+                <span>View Projects</span>
+                <span aria-hidden="true">&rarr;</span>
+              </button>
             </div>
-          </div>
-        </FadeRight>
-      </section>
-    </>
+            </motion.div>
+          </motion.div>
+        </div>
+      </div>
+    </section>
   )
 }
-
-const socialMediaList = [
-  {
-    href: "https://instagram.com/rizki_hr4",
-    icon: (
-      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
-        <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
-      </svg>
-    ),
-  },
-  {
-    href: "https://github.com/RyHarJr",
-    icon: (
-      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
-        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
-      </svg>
-    ),
-  },
-  {
-    href: "https://www.linkedin.com/in/rizkihartawan/",
-    icon: (
-      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
-        <path d="M4.98 3.5c0 1.381-1.11 2.5-2.48 2.5s-2.48-1.119-2.48-2.5c0-1.38 1.11-2.5 2.48-2.5s2.48 1.12 2.48 2.5zm.02 4.5h-5v16h5v-16zm7.982 0h-4.968v16h4.969v-8.399c0-4.67 6.029-5.052 6.029 0v8.399h4.988v-10.131c0-7.88-8.922-7.593-11.018-3.714v-2.155z" />
-      </svg>
-    ),
-  },
-]
-
-const quickStatsList = [
-  {
-    message: "2+ Years of Experience",
-    icon: (
-      <svg className="w-5 md:w-6 text-text-background" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
-        <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-      </svg>
-    ),
-  },
-  {
-    message: "Javascript Main Language",
-    icon: (
-      <svg className="w-5 md:w-6 text-text-background" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
-        <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="m8 8-4 4 4 4m8 0 4-4-4-4m-2-3-4 14" />
-      </svg>
-    ),
-  },
-  {
-    message: "Fullstack developer",
-    icon: (
-      <svg className="w-5 md:w-6 text-text-background" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
-        <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 12V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v5M5 12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2M5 12h14m-7 4v3m-4 0h8" />
-      </svg>
-    ),
-  },
-]

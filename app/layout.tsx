@@ -1,12 +1,28 @@
 import type { Metadata } from "next"
-import { Poppins } from "next/font/google"
+import { Oswald, Plus_Jakarta_Sans, IBM_Plex_Mono } from "next/font/google"
 import "../styles/globals.css"
-import PageLoader from "@/components/PageLoader"
+import PublicChrome from "@/components/PublicChrome"
+import { getSiteContent } from "@/lib/content-store"
 
-const poppins = Poppins({
+const oswald = Oswald({
   subsets: ["latin"],
-  weight: ["400", "600"],
-  variable: "--font-poppins",
+  weight: ["500", "600", "700"],
+  variable: "--font-display",
+  display: "swap",
+})
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-sans",
+  display: "swap",
+})
+
+const ibmPlexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-mono",
+  display: "swap",
 })
 
 export const metadata: Metadata = {
@@ -60,10 +76,19 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const { music } = getSiteContent()
+
   return (
-    <html lang="en">
-      <body className={`${poppins.className} antialiased`}>
-        <PageLoader />
+    <html lang="en" suppressHydrationWarning className={`${oswald.variable} ${plusJakarta.variable} ${ibmPlexMono.variable}`}>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{if(localStorage.getItem('theme')==='dark'){document.documentElement.classList.add('dark');}}catch(e){}})();`,
+          }}
+        />
+      </head>
+      <body className="font-sans antialiased bg-background text-text-primary selection:bg-accent selection:text-white">
+        <PublicChrome music={music} />
         {children}
       </body>
     </html>

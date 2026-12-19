@@ -1,15 +1,26 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getSessionMessages, clearSessionMessages } from "@/lib/db"
+import {
+  CHAT_SESSION_COOKIE,
+  CHAT_SESSION_MAX_AGE,
+  isOriginAllowed,
+  isValidSessionId,
+} from "@/lib/api-security"
 import crypto from "crypto"
-
-const COOKIE_NAME = "ryhar_chat_session"
 
 export async function GET(req: NextRequest) {
   try {
-    let sessionId = req.cookies.get(COOKIE_NAME)?.value
+    if (!isOriginAllowed(req)) {
+      return NextResponse.json({ success: false, message: "Akses tidak diizinkan." }, { status: 403 })
+    }
+
+    const cookieSessionId = req.cookies.get(CHAT_SESSION_COOKIE)?.value
+    let sessionId: string
     let isNewSession = false
 
-    if (!sessionId) {
+    if (isValidSessionId(cookieSessionId)) {
+      sessionId = cookieSessionId
+    } else {
       sessionId = crypto.randomUUID()
       isNewSession = true
     }
@@ -24,18 +35,18 @@ export async function GET(req: NextRequest) {
 
     const res = NextResponse.json({
       success: true,
-      sessionId,
       messages,
     })
 
     if (isNewSession) {
       res.cookies.set({
-        name: COOKIE_NAME,
+        name: CHAT_SESSION_COOKIE,
         value: sessionId,
         path: "/",
-        maxAge: 60 * 60 * 24 * 90, // 90 days
+        maxAge: CHAT_SESSION_MAX_AGE,
         httpOnly: true,
         sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
       })
     }
 
@@ -44,16 +55,20 @@ export async function GET(req: NextRequest) {
     console.error("Failed to get messages:", error)
     return NextResponse.json(
       { success: false, message: "Gagal memuat pesan dari database." },
-      { status: 500 }
+      { status: 500 },
     )
   }
 }
 
 export async function DELETE(req: NextRequest) {
   try {
-    const sessionId = req.cookies.get(COOKIE_NAME)?.value
+    if (!isOriginAllowed(req)) {
+      return NextResponse.json({ success: false, message: "Akses tidak diizinkan." }, { status: 403 })
+    }
 
-    if (sessionId) {
+    const sessionId = req.cookies.get(CHAT_SESSION_COOKIE)?.value
+
+    if (isValidSessionId(sessionId)) {
       clearSessionMessages(sessionId)
     }
 
@@ -65,7 +80,7 @@ export async function DELETE(req: NextRequest) {
     console.error("Failed to delete messages:", error)
     return NextResponse.json(
       { success: false, message: "Gagal menghapus riwayat chat." },
-      { status: 500 }
+      { status: 500 },
     )
   }
 }
