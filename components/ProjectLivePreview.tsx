@@ -129,6 +129,10 @@ export default function ProjectLivePreview({
         src={imagePath}
         alt={title}
         fill
+        unoptimized={
+          imagePath.startsWith("/api/uploads/") ||
+          imagePath.startsWith("/images/uploads/")
+        }
         sizes={sizes}
         className={`object-cover transition-all duration-500 ease-out ${
           interactive ? "" : "group-hover:scale-[1.03]"

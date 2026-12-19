@@ -281,6 +281,9 @@ export default function HeroBrushPortrait({
           alt={alt}
           fill
           priority
+          unoptimized={
+            baseSrc.startsWith("/api/uploads/") || baseSrc.startsWith("/images/uploads/")
+          }
           sizes="(max-width: 768px) 92vw, (max-width: 1440px) 620px, 740px"
           className="object-contain object-bottom"
         />
@@ -299,6 +302,9 @@ export default function HeroBrushPortrait({
             src={artSrc}
             alt={`${alt} color graphic illustration`}
             fill
+            unoptimized={
+              artSrc.startsWith("/api/uploads/") || artSrc.startsWith("/images/uploads/")
+            }
             sizes="(max-width: 768px) 92vw, (max-width: 1440px) 620px, 740px"
             className="object-contain object-bottom"
           />

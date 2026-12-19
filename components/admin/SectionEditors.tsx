@@ -148,12 +148,20 @@ export function HeroEditor({
             />
           </Field>
           <Field label="CV File Path / URL">
-            <input
-              type="text"
-              value={data.cvUrl}
-              onChange={(e) => onChange({ ...data, cvUrl: e.target.value })}
-              className={INPUT_CLASS}
-            />
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={data.cvUrl}
+                onChange={(e) => onChange({ ...data, cvUrl: e.target.value })}
+                className={INPUT_CLASS}
+              />
+              <UploadButton
+                kind="file"
+                label="Upload PDF"
+                onUploaded={(url) => onChange({ ...data, cvUrl: url })}
+                onError={onNotifyError}
+              />
+            </div>
           </Field>
         </div>
       </SectionGroup>

@@ -469,6 +469,10 @@ export default function Project({
                           src={activePhotos[photoIndex].src}
                           alt={activePhotos[photoIndex].alt}
                           fill
+                          unoptimized={
+                            activePhotos[photoIndex].src.startsWith("/api/uploads/") ||
+                            activePhotos[photoIndex].src.startsWith("/images/uploads/")
+                          }
                           sizes="(max-width: 768px) 92vw, 720px"
                           className="object-contain"
                         />
@@ -533,6 +537,10 @@ export default function Project({
                                 src={photo.src}
                                 alt={photo.alt}
                                 fill
+                                unoptimized={
+                                  photo.src.startsWith("/api/uploads/") ||
+                                  photo.src.startsWith("/images/uploads/")
+                                }
                                 sizes="120px"
                                 className="object-cover"
                               />

@@ -69,13 +69,20 @@ export function UploadButton({
   onError,
   label = "Upload",
 }: {
-  kind: "image" | "audio"
+  kind: "image" | "audio" | "file"
   onUploaded: (url: string) => void
   onError: (msg: string) => void
   label?: string
 }) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [uploading, setUploading] = useState(false)
+
+  const acceptValue =
+    kind === "audio"
+      ? ".mp3,.wav,.ogg,.m4a,audio/*"
+      : kind === "file"
+        ? ".pdf,application/pdf"
+        : ".jpg,.jpeg,.png,.webp,.svg,image/*"
 
   const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -110,7 +117,7 @@ export function UploadButton({
       <input
         ref={inputRef}
         type="file"
-        accept={kind === "audio" ? ".mp3,.wav,.ogg,.m4a,audio/*" : ".jpg,.jpeg,.png,.webp,.svg,image/*"}
+        accept={acceptValue}
         onChange={handleFile}
         className="hidden"
       />

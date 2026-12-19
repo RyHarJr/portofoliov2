@@ -18,7 +18,7 @@ Dirancang agar mudah dikustomisasi oleh siapa saja langsung melalui **Admin Stud
 ### 2. Admin Studio CMS (`/admin`)
 - Kelola isi **semua 9 section** langsung dari browser (`Hero`, `About`, `Experience`, `Skills & Tools`, `Projects`, `GitHub`, `Playground`, `Contact`, dan `Music Playlist`).
 - **Penyimpanan SQLite lokal** (`data/chat.db`) tanpa perlu setup database eksternal — perubahan langsung aktif di halaman utama via `revalidatePath`.
-- **Upload File Langsung** — Upload gambar cover/dokumentasi (`.jpg/.png/.webp/.svg`, maks 5 MB) dan file audio (`.mp3/.wav/.ogg/.m4a`, maks 15 MB) langsung dari form admin.
+- **Upload File Langsung (Tanpa Rebuild)** — Upload gambar cover/dokumentasi (`.jpg/.png/.webp/.svg`, maks 5 MB), audio (`.mp3/.wav/.ogg/.m4a`, maks 15 MB), dan CV (`.pdf`, maks 10 MB) langsung dari `/admin`. File disimpan di `data/uploads/` dan disajikan dinamis via `/api/uploads/[kind]/[filename]` (termasuk HTTP Range `206` untuk seek audio), sehingga foto/lagu baru langsung tayang di production tanpa `npm run build` ulang.
 - **Sinkronisasi Otomatis ke AI Assistant** — Setiap perubahan biodata, pengalaman, proyek, atau kontak di `/admin` otomatis memperbarui konteks jawaban asisten AI.
 - **Keamanan Sesi** — Login memakai `ADMIN_PASSWORD` dari `.env` (`timingSafeEqual`), cookie `HttpOnly` bertanda tangan HMAC-SHA256, rate limiter login, validasi `Origin`, serta `noindex` untuk mesin pencari.
 
@@ -172,7 +172,7 @@ Content-Security-Policy: frame-ancestors 'self' https://domain-portofoliomu.com;
 
 ## Catatan Deployment (VPS / PM2 / Docker)
 
-- Aplikasi ini menggunakan **SQLite (`better-sqlite3`)** untuk menyimpan konten `/admin` dan riwayat chat AI di folder `data/`. Gunakan hosting yang menyediakan **filesystem persisten** (seperti VPS + PM2, Railway dengan Volume, atau Docker dengan bind mount `/app/data` dan `/app/public/images/uploads`).
+- Aplikasi ini menggunakan **SQLite (`better-sqlite3`)** dan penyimpanan media dinamis di folder `data/` (`data/chat.db` & `data/uploads/`). Gunakan hosting dengan **filesystem persisten** (seperti VPS + PM2, Railway Volume, atau Docker bind mount `/app/data`) agar data & file upload tetap awet lintas deploy tanpa perlu rebuild.
 - Jika menjalankan di belakang **Nginx**, tambahkan `proxy_buffering off;` pada lokasi `/api/chat` agar streaming AI tampil real-time kata demi kata, serta `client_max_body_size 20M;` untuk mendukung upload media di `/admin`.
 
 ---

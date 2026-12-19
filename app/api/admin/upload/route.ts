@@ -7,8 +7,11 @@ import { isOriginAllowed } from "@/lib/api-security"
 
 const IMAGE_EXTENSIONS = new Set([".jpg", ".jpeg", ".png", ".webp", ".svg"])
 const AUDIO_EXTENSIONS = new Set([".mp3", ".wav", ".ogg", ".m4a"])
+const FILE_EXTENSIONS = new Set([".pdf"])
+
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024 // 5 MB
 const MAX_AUDIO_BYTES = 15 * 1024 * 1024 // 15 MB
+const MAX_FILE_BYTES = 10 * 1024 * 1024 // 10 MB
 
 function sanitizeBaseName(raw: string): string {
   const cleaned = raw
@@ -31,55 +34,65 @@ export async function POST(req: NextRequest) {
   try {
     const formData = await req.formData()
     const file = formData.get("file")
-    const kind = String(formData.get("kind") || "image")
+    const rawKind = String(formData.get("kind") || "image")
 
     if (!(file instanceof File)) {
       return NextResponse.json({ success: false, message: "File tidak ditemukan." }, { status: 400 })
     }
 
     const ext = path.extname(file.name).toLowerCase()
-    const isAudio = kind === "audio"
-    const allowedExts = isAudio ? AUDIO_EXTENSIONS : IMAGE_EXTENSIONS
-    const maxBytes = isAudio ? MAX_AUDIO_BYTES : MAX_IMAGE_BYTES
+    const folderKind =
+      rawKind === "audio" ? "audio" : rawKind === "file" ? "files" : "images"
+
+    const allowedExts =
+      folderKind === "audio"
+        ? AUDIO_EXTENSIONS
+        : folderKind === "files"
+          ? FILE_EXTENSIONS
+          : IMAGE_EXTENSIONS
+
+    const maxBytes =
+      folderKind === "audio"
+        ? MAX_AUDIO_BYTES
+        : folderKind === "files"
+          ? MAX_FILE_BYTES
+          : MAX_IMAGE_BYTES
 
     if (!allowedExts.has(ext)) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: isAudio
-            ? "Format audio harus .mp3, .wav, .ogg, atau .m4a."
-            : "Format gambar harus .jpg, .jpeg, .png, .webp, atau .svg.",
-        },
-        { status: 400 },
-      )
+      const msg =
+        folderKind === "audio"
+          ? "Format audio harus .mp3, .wav, .ogg, atau .m4a."
+          : folderKind === "files"
+            ? "Format dokumen harus .pdf."
+            : "Format gambar harus .jpg, .jpeg, .png, .webp, atau .svg."
+      return NextResponse.json({ success: false, message: msg }, { status: 400 })
     }
 
     if (file.size <= 0 || file.size > maxBytes) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: isAudio ? "Ukuran file audio maksimal 15 MB." : "Ukuran gambar maksimal 5 MB.",
-        },
-        { status: 413 },
-      )
+      const msg =
+        folderKind === "audio"
+          ? "Ukuran file audio maksimal 15 MB."
+          : folderKind === "files"
+            ? "Ukuran dokumen maksimal 10 MB."
+            : "Ukuran gambar maksimal 5 MB."
+      return NextResponse.json({ success: false, message: msg }, { status: 413 })
     }
 
     const baseName = sanitizeBaseName(path.basename(file.name, ext))
     const suffix = crypto.randomBytes(4).toString("hex")
     const fileName = `${baseName}-${suffix}${ext}`
 
-    const subDir = isAudio ? path.join("public", "audio") : path.join("public", "images", "uploads")
-    const targetDir = path.join(process.cwd(), subDir)
+    // Simpan ke `data/uploads/<kind>` (di luar `public/`) agar langsung tayang di production tanpa `npm run build` ulang
+    const targetDir = path.join(process.cwd(), "data", "uploads", folderKind)
     await fs.mkdir(targetDir, { recursive: true })
 
     const buffer = Buffer.from(await file.arrayBuffer())
     await fs.writeFile(path.join(targetDir, fileName), buffer)
 
-    const publicUrl = isAudio ? `/audio/${fileName}` : `/images/uploads/${fileName}`
-    return NextResponse.json({ success: true, url: publicUrl }, { status: 201 })
+    const apiUrl = `/api/uploads/${folderKind}/${fileName}`
+    return NextResponse.json({ success: true, url: apiUrl }, { status: 201 })
   } catch (err) {
     console.error("Admin upload error:", err)
     return NextResponse.json({ success: false, message: "Gagal mengunggah file." }, { status: 500 })
   }
 }
-

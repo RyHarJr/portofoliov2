@@ -255,6 +255,10 @@ export default function Experience({
                                   src={photo.src}
                                   alt={photo.alt}
                                   fill
+                                  unoptimized={
+                                    photo.src.startsWith("/api/uploads/") ||
+                                    photo.src.startsWith("/images/uploads/")
+                                  }
                                   sizes={
                                     visiblePhotos.length === 1
                                       ? "(max-width: 1024px) 90vw, 640px"
@@ -374,6 +378,10 @@ export default function Experience({
                   src={lightbox.photos[lightbox.index].src}
                   alt={lightbox.photos[lightbox.index].alt}
                   fill
+                  unoptimized={
+                    lightbox.photos[lightbox.index].src.startsWith("/api/uploads/") ||
+                    lightbox.photos[lightbox.index].src.startsWith("/images/uploads/")
+                  }
                   sizes="(max-width: 1024px) 95vw, 880px"
                   className="object-contain"
                 />
