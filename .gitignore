@@ -49,3 +49,14 @@ next-env.d.ts
 *.db-shm
 *.sqlite
 *.sqlite3
+
+# private / personal runtime uploads & local media
+/public/images/uploads/*
+!/public/images/uploads/.gitkeep
+/public/audio/*.mp3
+/public/audio/*.wav
+/public/audio/*.ogg
+/public/audio/*.m4a
+/public/*CV*.pdf
+/public/cv.pdf
+ANTIGRAVITY_API.md

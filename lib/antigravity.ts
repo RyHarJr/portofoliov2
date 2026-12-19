@@ -59,8 +59,10 @@ export function getAntigravityConfig(): AntigravityConfig | null {
   const rawBaseUrl = (
     process.env.ANTIGRAVITY_BASE_URL ||
     process.env.ROUTER_BASE_URL ||
-    "https://antigravity.ryhar.my.id"
+    ""
   ).trim()
+
+  if (!rawBaseUrl) return null
 
   const chatCompletionsUrl = buildChatCompletionsUrl(rawBaseUrl)
 
@@ -90,8 +92,8 @@ export function getAntigravityConfig(): AntigravityConfig | null {
 
 /**
  * Menormalkan base URL agar selalu mengarah tepat ke `/v1/chat/completions`,
- * baik input berupa `https://antigravity.ryhar.my.id`,
- * `https://antigravity.ryhar.my.id/v1`, maupun URL penuh `/v1/chat/completions`.
+ * baik input berupa `https://your-ai-api.example.com`,
+ * `https://your-ai-api.example.com/v1`, maupun URL penuh `/v1/chat/completions`.
  */
 export function buildChatCompletionsUrl(rawBaseUrl: string): string {
   const cleaned = rawBaseUrl.replace(/\/+$/, "")

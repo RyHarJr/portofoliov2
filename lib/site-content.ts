@@ -234,7 +234,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     location: "Palembang, Indonesia",
     education: "UMDP · GPA 3.67",
     stackSummary: "Next.js · Go · Node.js",
-    cvUrl: "/Ahmad_Rizki_Hartawan_CV.pdf",
+    cvUrl: "/cv.pdf",
     currentTitle: "IT Intern @ PT ANDRITZ",
     currentSubtitle: "Freelance Full-Stack",
     yearsExp: "2+",
@@ -287,9 +287,9 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
         stack: ["WhatsMeow", "Power Apps", "Power Automate", "SharePoint", "LLM"],
       },
     ],
-    email: "a.rizkihartawan04@gmail.com",
-    phone: "+62 895-0818-8642",
-    phoneHref: "tel:+6289508188642",
+    email: "hello@example.com",
+    phone: "+62 812-3456-7890",
+    phoneHref: "tel:+6281234567890",
   },
   experience: {
     eyebrow: "02 / Experience",
@@ -611,22 +611,22 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     headingAccent: "TOGETHER.",
     intro:
       "Terbuka untuk kolaborasi proyek web, pengembangan REST API, atau diskusi teknis. Hubungi langsung lewat kanal di bawah atau tanyakan ke asisten AI saya.",
-    email: "a.rizkihartawan04@gmail.com",
+    email: "hello@example.com",
     mapLocationTitle: "Palembang, Indonesia",
-    mapCoords: `2°59'03"S 104°43'15"E · UTC+7`,
+    mapCoords: `2°58'34"S 104°46'32"E · UTC+7`,
     mapEmbedUrl:
-      "https://maps.google.com/maps?q=-2.9843272,104.7208314&t=&z=15&ie=UTF8&iwloc=&output=embed",
+      "https://maps.google.com/maps?q=-2.9760735,104.7754307&t=&z=12&ie=UTF8&iwloc=&output=embed",
     channels: [
       {
         name: "Email",
-        handle: "a.rizkihartawan04@gmail.com",
-        href: "mailto:a.rizkihartawan04@gmail.com",
+        handle: "hello@example.com",
+        href: "mailto:hello@example.com",
         iconKey: "email",
       },
       {
         name: "WhatsApp",
-        handle: "+62 895-0818-8642",
-        href: "https://wa.me/6289508188642",
+        handle: "+62 812-3456-7890",
+        href: "https://wa.me/6281234567890",
         iconKey: "whatsapp",
       },
       {
